@@ -1,0 +1,44 @@
+# Arranque:
+#   docker compose up -d                 -> solo MySQL (después: mvn spring-boot:run)
+#   docker compose --profile app up      -> MySQL + la aplicación en http://localhost:8080
+# Restaurar los datos iniciales:
+#   docker compose down -v && docker compose up -d
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      TZ: Europe/Madrid
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - ./database.sql:/docker-entrypoint-initdb.d/database.sql:ro
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ulibrary", "-plibrary"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  app:
+    image: maven:3.9-eclipse-temurin-21
+    working_dir: /app
+    # Copia el código dentro del contenedor para no dejar en target/ archivos creados por root
+    command: sh -c "cp -r /src/pom.xml /src/src /app/ && mvn spring-boot:run"
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      TZ: Europe/Madrid
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/src:ro
+      - maven-repo:/root/.m2
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
+  maven-repo:
