@@ -4,6 +4,7 @@ import com.example.library.dto.BookInputDto;
 import com.example.library.dto.BookOutputDto;
 import com.example.library.service.BookService;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,8 +21,8 @@ public class BookController {
 
     @GetMapping
     public List<BookOutputDto> findAll(
-            @RequestParam(required = false) String tittle,
-            @RequestParam(required = false) String author
+            @RequestParam(name ="author",required = false) String tittle,
+            @RequestParam(name="title",required = false) String author
     ) {
         return bookService.search(tittle, author)
                 .stream()
@@ -30,12 +31,12 @@ public class BookController {
     };
 
     @GetMapping("/{id}")
-    public BookOutputDto findById(
+    public ResponseEntity<BookOutputDto> findById(
             @PathVariable  Long id
     ){
         return bookService.findById(id)
-                .map(BookOutputDto::toBookDTO)
-                .orElse(null);
+                .map(b-> ResponseEntity.ok(BookOutputDto.toBookDTO(b)))
+                .orElse(ResponseEntity.notFound().build());
     };
 
     @PostMapping
