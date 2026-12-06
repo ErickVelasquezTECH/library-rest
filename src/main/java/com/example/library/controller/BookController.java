@@ -9,7 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import javax.swing.text.html.parser.Entity;
 import java.net.URI;
 import java.util.List;
 
@@ -25,62 +24,61 @@ public class BookController {
 
     @GetMapping
     public List<BookOutputDto> findAll(
-            @RequestParam(name ="author",required = false) String tittle,
-            @RequestParam(name="title",required = false) String author
+            @RequestParam(name = "author", required = false) String author,
+            @RequestParam(name = "title", required = false) String title
+
     ) {
-        return bookService.search(tittle, author)
+        return bookService.search(author, title)
                 .stream()
                 .map(BookOutputDto::toBookDTO)
-                .toList();
-    };
+                .toList(); //200
+    }
+
 
     @GetMapping("/{id}")
     public ResponseEntity<BookOutputDto> findById(
-            @PathVariable  Long id
-    ){
+            @PathVariable (name = "id") Long id //Error 400
+    ) {
         return bookService.findById(id)
-                .map(b-> ResponseEntity.ok(BookOutputDto.toBookDTO(b))) //200
-                .orElse(ResponseEntity.notFound().build()); //404
-    };
+                .map(b -> ResponseEntity.ok(BookOutputDto.toBookDTO(b))) //CONSULTA 200
+                .orElse(ResponseEntity.notFound().build()); // ERROR 404
+    }
+
 
     @PostMapping
     public ResponseEntity<Void> create(
-        @Valid @RequestBody BookInputDto bookInputDto //400
-    ){
-        Book create=bookService.create(BookInputDto.toBook(bookInputDto));
-        URI location= ServletUriComponentsBuilder
+            @Valid @RequestBody BookInputDto bookInputDto //ERROR 400
+    ) {
+        Book create = bookService.create(BookInputDto.toBook(bookInputDto)); // ERROR 409
+        URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()
                 .path("/{id}")
                 .buildAndExpand(create.id())
-                .toUri();
+                .toUri();  //CREACION
 
-        return ResponseEntity.created(location).build(); //201
+        return ResponseEntity.created(location).build(); //CREACION 201
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<Void> update(
-        @PathVariable Long id,
-        @Valid @RequestBody BookInputDto bookInputDto
-    ){
-        return bookService.update(id, BookInputDto.toBook(bookInputDto))
+            @PathVariable (name = "id") Long id, //ERROR 400
+            @Valid @RequestBody BookInputDto bookInputDto //ERROR 400
+    ) {
+
+        return bookService.update(id, BookInputDto.toBook(bookInputDto)) //ERROR 409
                 .isPresent()
-                ? ResponseEntity.noContent().build()
-                : ResponseEntity.notFound().build();
+                ? ResponseEntity.noContent().build() //ACTUALIZACION 204
+                : ResponseEntity.notFound().build(); //ERROR 404
 
     }
 
     @DeleteMapping("/{id}")
-    public void delete(
-        @PathVariable Long id
-    ){
-        bookService.delete(id);
+    public ResponseEntity<Void> delete(
+            @PathVariable (name = "id") Long id //ERROR 400
+    ) {
+        return bookService.delete(id)
+                ? ResponseEntity.noContent().build() //ACTUALIZACION 204
+                : ResponseEntity.notFound().build(); //ERROR 404
     }
-
-
-
-
-
-
-
 
 }
