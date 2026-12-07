@@ -14,7 +14,7 @@ API REST con Spring Boot para listar, consultar, crear, actualizar y eliminar li
 
 MySQL guarda los libros. Docker Compose ejecuta `database.sql` al inicializar la base de datos para crear la tabla y cargar los libros iniciales.
 
-Ejecuta `docker compose up` para arrancar MySQL y la API en `http://localhost:8080/books`.
+`docker compose up` para arrancar MySQL y la API en `http://localhost:8080/books`.
 
 ## Gestión de errores
 
